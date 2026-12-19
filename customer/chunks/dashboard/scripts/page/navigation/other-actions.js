@@ -43,7 +43,17 @@
         }
 
         function trackRide(rideId) {
-            alert('📍 Live tracking coming soon!');
+            if (window.CustomerDashboardLiveOps && typeof window.CustomerDashboardLiveOps.openTracking === 'function') {
+                window.CustomerDashboardLiveOps.openTracking(rideId);
+                return;
+            }
+
+            if (typeof viewLiveTrip === 'function') {
+                viewLiveTrip(rideId);
+                return;
+            }
+
+            notifyEmergencyAction('Live tracking will become available after a driver is assigned to this ride.', 'Tracking status');
         }
 
         async function viewReceipt(rideId) {

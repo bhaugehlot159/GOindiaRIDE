@@ -413,6 +413,39 @@
         </div>
     </div>
 
+    <div class="modal" id="editVehicleModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="editVehicleTitle">
+            <div class="modal-header">
+                <h2 id="editVehicleTitle">Edit Vehicle</h2>
+                <button class="modal-close" type="button" onclick="closeEditVehicleModal()" aria-label="Close vehicle editor">&times;</button>
+            </div>
+
+            <form onsubmit="saveVehicle(event)">
+                <div class="form-group">
+                    <label for="editVehicleType">Vehicle Type</label>
+                    <input type="text" id="editVehicleType" maxlength="80" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editVehicleNumber">Registration Number</label>
+                    <input type="text" id="editVehicleNumber" maxlength="40" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editVehicleYear">Year of Manufacture</label>
+                    <input type="number" id="editVehicleYear" min="1900" max="2100" inputmode="numeric">
+                </div>
+
+                <div class="form-group">
+                    <label for="editVehicleInsurance">Insurance Valid Till</label>
+                    <input type="date" id="editVehicleInsurance">
+                </div>
+
+                <button type="submit" class="form-btn">Save Vehicle</button>
+            </form>
+        </div>
+    </div>
+
     <script src="../driver/chunks/dashboard/scripts/dashboard-page.js?v=20260527-chunk1"></script>
 
     <!-- Core System Scripts -->

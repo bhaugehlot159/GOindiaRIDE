@@ -85,7 +85,7 @@ test('auth chunks resolve endpoints and redirects from the shared auth route mod
   assert.match(admin2fa, /OTP sent through Firebase/);
   assert.doesNotMatch(admin2fa, /Agar OTP mobile par aa gaya hai/);
   assert.doesNotMatch(admin2fa, /backendDeliveryError/);
-  assert.match(coreStorage, /AUTH_REQUEST_TIMEOUT_MS=45000/);
+  assert.match(coreStorage, /AUTH_REQUEST_TIMEOUT_MS=12000/);
   assert.match(authCss, /v13: keep login navigation inside the auth card/);
   assert.match(authCss, /html body\.auth-login-page \.auth-utility-nav\.auth-panel-nav\s*\{[\s\S]*position: static !important;[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important;/);
   assert.match(authCss, /html body\.auth-login-page \.auth-signup-prompt\s*\{/);

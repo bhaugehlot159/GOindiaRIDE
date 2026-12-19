@@ -550,8 +550,10 @@
             document.getElementById('profileMemberSince').textContent = joinDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
 
             document.getElementById('vehicleName').textContent = currentDriver.vehicleType || 'Vehicle';
-            document.getElementById('vehicleNumber').textContent = `Registration: ${currentDriver.vehicleNumber}`;
+            document.getElementById('vehicleNumber').textContent = `Registration: ${currentDriver.vehicleNumber || 'Not provided'}`;
             document.getElementById('vehicleType').textContent = currentDriver.vehicleType || 'Economy';
+            document.getElementById('vehicleYear').textContent = currentDriver.vehicleYear || 'Not provided';
+            document.getElementById('insuranceValid').textContent = formatDriverDate(currentDriver.insuranceValid || currentDriver.insuranceValidTill);
 
             const ratings = JSON.parse(localStorage.getItem(`ratings_${currentDriver.id}`)) || [];
             if (ratings.length > 0) {
@@ -562,6 +564,26 @@
             document.getElementById('editName').value = currentDriver.name;
             document.getElementById('editEmail').value = currentDriver.email;
             document.getElementById('editPhone').value = currentDriver.phone;
+        }
+
+        function formatDriverDate(value) {
+            if (!value) return 'Not provided';
+            const parsed = new Date(value);
+            return Number.isNaN(parsed.getTime())
+                ? String(value)
+                : parsed.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function persistCurrentDriver() {
+            const drivers = JSON.parse(localStorage.getItem('drivers')) || [];
+            const idx = drivers.findIndex(driver => driver.id === currentDriver.id);
+            if (idx !== -1) {
+                drivers[idx] = { ...drivers[idx], ...currentDriver };
+                localStorage.setItem('drivers', JSON.stringify(drivers));
+                localStorage.setItem('goride_drivers', JSON.stringify(drivers));
+                localStorage.setItem('goindiaride_drivers', JSON.stringify(drivers));
+            }
+            localStorage.setItem('currentDriver', JSON.stringify(currentDriver));
         }
 
         function loadEarnings() {
@@ -665,15 +687,7 @@
             currentDriver.email = document.getElementById('editEmail').value;
             currentDriver.phone = document.getElementById('editPhone').value;
 
-            let drivers = JSON.parse(localStorage.getItem('drivers')) || [];
-            const idx = drivers.findIndex(d => d.id === currentDriver.id);
-            if (idx !== -1) {
-                drivers[idx] = currentDriver;
-                localStorage.setItem('drivers', JSON.stringify(drivers));
-                localStorage.setItem('goride_drivers', JSON.stringify(drivers));
-                localStorage.setItem('goindiaride_drivers', JSON.stringify(drivers));
-                localStorage.setItem('currentDriver', JSON.stringify(currentDriver));
-            }
+            persistCurrentDriver();
 
             showSuccess('✅ Profile updated!');
             loadProfile();
@@ -709,11 +723,55 @@
         }
 
         function editVehicle() {
-            alert('🚗 Vehicle edit feature coming soon!');
+            const modal = document.getElementById('editVehicleModal');
+            if (!modal || !currentDriver) return;
+
+            document.getElementById('editVehicleType').value = currentDriver.vehicleType || '';
+            document.getElementById('editVehicleNumber').value = currentDriver.vehicleNumber || '';
+            document.getElementById('editVehicleYear').value = currentDriver.vehicleYear || '';
+            document.getElementById('editVehicleInsurance').value = String(currentDriver.insuranceValid || currentDriver.insuranceValidTill || '').slice(0, 10);
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeEditVehicleModal() {
+            const modal = document.getElementById('editVehicleModal');
+            if (!modal) return;
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function saveVehicle(event) {
+            event.preventDefault();
+            if (!currentDriver) return;
+
+            const vehicleType = document.getElementById('editVehicleType').value.trim();
+            const vehicleNumber = document.getElementById('editVehicleNumber').value.trim().toUpperCase();
+            const vehicleYear = document.getElementById('editVehicleYear').value.trim();
+            const insuranceValid = document.getElementById('editVehicleInsurance').value;
+
+            if (!vehicleType || !vehicleNumber) {
+                showError('Vehicle type and registration number are required.');
+                return;
+            }
+
+            currentDriver.vehicleType = vehicleType;
+            currentDriver.vehicleNumber = vehicleNumber;
+            currentDriver.vehicleYear = vehicleYear;
+            currentDriver.insuranceValid = insuranceValid;
+            persistCurrentDriver();
+            loadProfile();
+            closeEditVehicleModal();
+            showSuccess('✅ Vehicle details updated!');
         }
 
         function acceptRide() {
-            alert('🚗 Finding nearby rides...');
+            switchTab('rides');
+            const pendingList = document.getElementById('pendingRidesList');
+            if (pendingList && typeof pendingList.scrollIntoView === 'function') {
+                pendingList.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            showSuccess('Choose a pending ride below to accept it.');
         }
 
         function acceptRideAction(rideId) {
@@ -851,7 +909,45 @@
         }
 
         function viewRoute() {
-            alert('🗺️ Map view coming soon!');
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            const activeRide = bookings.find(ride => (
+                ride.driverId === currentDriver.id &&
+                !['completed', 'cancelled'].includes(String(ride.status || '').toLowerCase())
+            ));
+
+            if (!activeRide) {
+                showError('No active ride is available to display a route for.');
+                return;
+            }
+
+            const pickup = String(activeRide.pickup || activeRide.pickupLocation || 'Pickup').trim();
+            const dropoff = String(activeRide.dropoff || activeRide.dropLocation || activeRide.drop || 'Drop').trim();
+            const directionsUrl = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(pickup) + '&destination=' + encodeURIComponent(dropoff);
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'driverRouteModal';
+            modal.innerHTML =
+                '<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="driverRouteTitle">' +
+                    '<div class="modal-header"><h2 id="driverRouteTitle">Active Ride Route</h2><button class="modal-close" type="button" data-route-close aria-label="Close route view">&times;</button></div>' +
+                    '<p><strong>Pickup:</strong> ' + escapeDriverHtml(pickup) + '</p>' +
+                    '<p><strong>Drop:</strong> ' + escapeDriverHtml(dropoff) + '</p>' +
+                    '<p><strong>Ride ID:</strong> ' + escapeDriverHtml(activeRide.id || activeRide.bookingId || 'Not assigned') + '</p>' +
+                    '<a class="form-btn" href="' + directionsUrl + '" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;">Open Directions</a>' +
+                '</div>';
+
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal || event.target.closest('[data-route-close]')) modal.remove();
+            });
+            document.body.appendChild(modal);
+        }
+
+        function escapeDriverHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function toggleOnlineStatus() {

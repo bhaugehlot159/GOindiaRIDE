@@ -14,12 +14,18 @@ function setupScheduleForm() {
         e.preventDefault();
         handleScheduleSubmit();
     });
+
+    const scheduleButton = document.getElementById('scheduleBookingBtn');
+    if (scheduleButton) {
+        scheduleButton.addEventListener('click', resetScheduledRideEditor);
+    }
 }
 
 /**
  * Handle schedule submission
  */
 function handleScheduleSubmit() {
+    const form = document.getElementById('scheduleForm');
     const date = document.getElementById('scheduleDate').value;
     const time = document.getElementById('scheduleTime').value;
     const recurring = document.getElementById('recurringRide').checked;
@@ -29,8 +35,9 @@ function handleScheduleSubmit() {
         return;
     }
     
+    const editingRideId = form && form.dataset.editingRideId;
     const scheduledRide = {
-        id: 'SCHED' + Date.now(),
+        id: editingRideId || ('SCHED' + Date.now()),
         date,
         time,
         recurring,
@@ -40,11 +47,25 @@ function handleScheduleSubmit() {
     
     // Save scheduled ride
     const scheduled = JSON.parse(localStorage.getItem('goindiaride_scheduled_rides') || '[]');
-    scheduled.push(scheduledRide);
+    const existingIndex = editingRideId
+        ? scheduled.findIndex(ride => ride.id === editingRideId)
+        : -1;
+
+    if (existingIndex >= 0) {
+        scheduled[existingIndex] = {
+            ...scheduled[existingIndex],
+            ...scheduledRide,
+            updatedAt: new Date().toISOString()
+        };
+    } else {
+        scheduled.push(scheduledRide);
+    }
     localStorage.setItem('goindiaride_scheduled_rides', JSON.stringify(scheduled));
+
+    resetScheduledRideEditor();
     
     CustomerPortal.closeModal('scheduleModal');
-    CustomerPortal.showToast('Ride scheduled successfully!', 'success');
+    CustomerPortal.showToast(existingIndex >= 0 ? 'Scheduled ride updated successfully!' : 'Ride scheduled successfully!', 'success');
     
     loadScheduledBookings();
 }
@@ -102,7 +123,40 @@ function cancelScheduledRide(rideId) {
  * Edit scheduled ride
  */
 function editScheduledRide(rideId) {
-    CustomerPortal.showToast('Edit feature coming soon!', 'info');
+    const scheduled = JSON.parse(localStorage.getItem('goindiaride_scheduled_rides') || '[]');
+    const ride = scheduled.find(item => item.id === rideId);
+    const form = document.getElementById('scheduleForm');
+    const modal = document.getElementById('scheduleModal');
+
+    if (!ride || !form || !modal) {
+        CustomerPortal.showToast('Scheduled ride could not be found.', 'error');
+        return;
+    }
+
+    document.getElementById('scheduleDate').value = ride.date || '';
+    document.getElementById('scheduleTime').value = ride.time || '';
+    document.getElementById('recurringRide').checked = Boolean(ride.recurring);
+    form.dataset.editingRideId = ride.id;
+
+    const heading = modal.querySelector('h2');
+    if (heading) heading.textContent = 'Edit Scheduled Ride';
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.textContent = 'Save Changes';
+    modal.classList.add('active');
+}
+
+function resetScheduledRideEditor() {
+    const form = document.getElementById('scheduleForm');
+    const modal = document.getElementById('scheduleModal');
+    if (!form) return;
+
+    delete form.dataset.editingRideId;
+    form.reset();
+
+    const heading = modal && modal.querySelector('h2');
+    if (heading) heading.textContent = 'Schedule a Ride';
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.textContent = 'Schedule Ride';
 }
 
 /**

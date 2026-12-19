@@ -69,16 +69,17 @@ test('fare calculator handles homepage station outstation route with competitive
   assert.equal(estimate.distanceKm, 489);
   assert.equal(estimate.tollSource, 'mapped_route_toll_table');
   assert.equal(estimate.tollCharge, 135);
-  assert.equal(estimate.parkingCharge, 55);
+  assert.equal(estimate.parkingCharge, 0);
+  assert.equal(estimate.parkingEstimatedAmount, 55);
   assert.equal(estimate.extraDistanceFare, 0);
   assert.equal(estimate.driverNightBatta, 0);
   assert.equal(estimate.stateTax, 0);
   assert.equal(estimate.competitiveBenchmarkFare, 7760);
   assert.equal(estimate.competitiveTargetFare, 7139);
   assert.equal(estimate.competitiveDiscountPercent, 8);
-  assert.equal(estimate.competitiveDiscount, 3576);
+  assert.equal(estimate.competitiveDiscount, 3011);
   assert.equal(estimate.totalFare, 7139);
-  assert.equal(estimate.billedSubtotal, 6439);
+  assert.equal(estimate.billedSubtotal, 7004);
 });
 
 test('fare calculator adds night bhatta only when a night ride time is supplied', () => {

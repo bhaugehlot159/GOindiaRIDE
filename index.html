@@ -81,7 +81,7 @@
                 </button>
                 <a href="#features" data-lang="nav.features">Features</a>
                 <a href="#how-it-works" data-lang="nav.how">How It Works</a>
-                <a href="#pricing" data-lang="nav.pricing">Pricing</a>
+                <a href="./pages/pricing.html" data-lang="nav.pricing">Pricing</a>
                 <a href="./book-cab.html">Book Cab</a>
                 <a href="./pages/contact.html" data-lang="nav.contact">Contact</a>
                 <div class="auth-buttons">
@@ -352,15 +352,16 @@
     </section>
 
     <!-- Testimonials -->
-    <section class="home-testimonials-band" id="homeCustomerReviews" aria-labelledby="homeStoriesTitle" data-home-review-section>
+    <section class="home-testimonials-band" id="homeCustomerReviews" aria-labelledby="homeStoriesTitle" data-home-review-section hidden>
         <div class="container">
             <div class="home-section-heading">
                 <p class="section-eyebrow">Traveler confidence</p>
-                <h2 id="homeStoriesTitle">What our travelers say</h2>
+                <h2 id="homeStoriesTitle">Real customer reviews</h2>
             </div>
-            <!-- Dynamic reviews loaded by JS; static fallback always shown -->
+            <!-- Dynamic reviews are shown only after live validation succeeds. -->
             <div class="home-story-grid" data-home-review-grid aria-live="polite"></div>
-            <div class="home-story-static-grid" id="staticReviews">
+            <!-- Legacy review content is preserved but never shown as a public fallback. -->
+            <div class="home-story-static-grid" id="staticReviews" hidden aria-hidden="true">
                 <article class="home-story-card-static">
                     <div class="home-story-rating-static">
                         <i class="fas fa-star"></i> 5.0

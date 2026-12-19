@@ -332,11 +332,70 @@ function getValidityDate() {
     return date.toLocaleDateString('en-IN');
 }
 
+function downloadOfflineHtml(filename, title, bodyMarkup) {
+    const documentMarkup = `<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${_esc(title)}</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #0b1f3a; margin: 32px; line-height: 1.5; }
+        h1, h2 { color: #123c69; }
+        .card { border: 1px solid #dce6f5; border-radius: 12px; padding: 20px; margin: 16px 0; }
+        .meta { color: #52627a; font-size: 0.92rem; }
+        ul { padding-left: 22px; }
+        @media print { body { margin: 16px; } }
+    </style>
+</head>
+<body>
+    <h1>${_esc(title)}</h1>
+    <p class="meta">Downloaded from GO India RIDE on ${_esc(new Date().toLocaleString('en-IN'))}</p>
+    ${bodyMarkup}
+</body>
+</html>`;
+    const blob = new Blob([documentMarkup], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /**
  * Download travel card
  */
 function downloadTravelCard() {
-    CustomerPortal.showToast('Travel card download feature coming soon!', 'info');
+    const userData = JSON.parse(localStorage.getItem('goindiaride_user') || '{}');
+    const travelId = localStorage.getItem('goindiaride_travel_id') || 'Generated on first ride';
+    const rideHistory = JSON.parse(localStorage.getItem('goindiaride_ride_history') || '[]');
+    const name = userData.name || userData.fullname || 'Guest User';
+    const body = `
+        <section class="card">
+            <h2>${_esc(name)}</h2>
+            <p><strong>Travel ID:</strong> ${_esc(travelId)}</p>
+            <p><strong>Valid until:</strong> ${_esc(getValidityDate())}</p>
+        </section>
+        <section class="card">
+            <h2>Travel benefits</h2>
+            <ul>
+                <li>Special tourist rates on rides</li>
+                <li>Priority booking at tourist spots</li>
+                <li>Partner restaurant discounts</li>
+                <li>24/7 tourist helpline access</li>
+            </ul>
+        </section>
+        <section class="card">
+            <h2>Ride summary</h2>
+            <p><strong>Total rides:</strong> ${rideHistory.length}</p>
+            <p><strong>Distance covered:</strong> ${_esc(calculateTotalDistance(rideHistory))} km</p>
+        </section>`;
+    downloadOfflineHtml('goindia-travel-card.html', 'GO India RIDE Travel Card', body);
+    CustomerPortal.showToast('Travel card downloaded for offline access.', 'success');
 }
 
 /**
@@ -439,9 +498,9 @@ function showCulturalGuideDetailed() {
             
             <div style="background: linear-gradient(135deg, var(--accent-color), var(--warning-color)); padding: 1.5rem; border-radius: 12px; color: white; margin-top: 1.5rem;">
                 <h3 style="margin-bottom: 0.5rem;"><i class="fas fa-lightbulb"></i> Pro Tip</h3>
-                <p>Download our Cultural Guide PDF for offline access during your travels!</p>
+                <p>Download our Cultural Guide for offline access during your travels!</p>
                 <button class="btn-secondary" onclick="downloadCulturalGuide()" style="margin-top: 1rem; background: white; color: var(--text-dark);">
-                    <i class="fas fa-download"></i> Download PDF
+                    <i class="fas fa-download"></i> Download Guide
                 </button>
             </div>
         </div>
@@ -473,7 +532,17 @@ function getIconForCulturalItem(key) {
  * Download cultural guide
  */
 function downloadCulturalGuide() {
-    CustomerPortal.showToast('Cultural guide PDF download coming soon!', 'info');
+    const tourismData = JSON.parse(localStorage.getItem('goindiaride_tourism_data') || '{}');
+    const culturalInfo = tourismData.culturalInfo && typeof tourismData.culturalInfo === 'object'
+        ? tourismData.culturalInfo
+        : {};
+    const sections = Object.entries(culturalInfo).map(([key, item]) => `
+        <section class="card">
+            <h2>${_esc(item && item.title ? item.title : key)}</h2>
+            <p>${_esc(item && item.info ? item.info : '')}</p>
+        </section>`).join('') || '<section class="card"><p>Guide information will appear after the tourism catalogue finishes loading.</p></section>';
+    downloadOfflineHtml('goindia-cultural-guide.html', 'GO India RIDE Cultural Guide', sections);
+    CustomerPortal.showToast('Cultural guide downloaded for offline access.', 'success');
 }
 
 /**

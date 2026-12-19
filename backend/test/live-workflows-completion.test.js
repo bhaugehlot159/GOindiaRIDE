@@ -67,7 +67,7 @@ test('public no-login booking shortcut keeps admin queue, email, edit, and searc
   const adminApp = read('admin/js/admin-app.js');
   const sitemap = read('sitemap.xml');
   const robots = read('robots.txt');
-  const homeNavbar = home.match(/<div class="navbar-links">[\s\S]*?<\/div>\s*<\/div>\s*<\/nav>/)?.[0] || '';
+  const homeNavbar = home.match(/<div class="navbar-links"[^>]*>[\s\S]*?<\/div>\s*<\/div>\s*<\/nav>/)?.[0] || '';
   const homeFooter = home.match(/<footer class="footer">[\s\S]*?<\/footer>/)?.[0] || '';
 
   assert.match(home, /<title>GO India RIDE - Premium Taxi Service<\/title>/);
@@ -78,10 +78,11 @@ test('public no-login booking shortcut keeps admin queue, email, edit, and searc
   assert.match(home, /js\/locations\.js\?v=20260610-home-suggest1/);
   assert.match(home, /js\/route-suggestions\.js\?v=20260625-sirohi1/);
   assert.match(home, /js\/location-distance\.js\?v=20260702-live-route2/);
-  assert.match(home, /js\/booking-fare-calculator\.js\?v=20260702-state-tax1/);
+  assert.match(home, /js\/booking-fare-calculator\.js\?v=20260902-route-distance-fix1/);
   assert.match(home, /shared\/chunks\/home\/scripts\/index\.js\?v=20260702-live-route2/);
   assert.doesNotMatch(home, /20260610-location-ui1/);
-  assert.doesNotMatch(homeNavbar, /book-cab\.html|taxi-service\.html|nav\.bookCab|nav\.taxiService/);
+  assert.match(homeNavbar, /href="\.\/book-cab\.html">Book Cab<\/a>/);
+  assert.doesNotMatch(homeNavbar, /taxi-service\.html|nav\.taxiService/);
   assert.match(homeNavbar, /href="\.\/pages\/login\.html"[^>]*rel="nofollow"/);
   assert.match(homeNavbar, /href="\.\/pages\/signup\.html"[^>]*rel="nofollow"/);
   assert.match(homeNavbar, /href="\.\/pages\/login\.html\?admin=1&next=%2Fadmin%2Fapp\.html"[^>]*rel="nofollow"/);
@@ -120,10 +121,10 @@ test('public no-login booking shortcut keeps admin queue, email, edit, and searc
   assert.match(customerBookingPage, /gps-current-location\.js\?v=20260611-exact-location1/);
   assert.match(read('pages/legal/gdpr-notice.html'), /<meta name="googlebot" content="noindex, follow">/);
   assert.match(publicBooking, /id="quickBookingForm"/);
-  assert.match(publicBooking, /Direct cab booking, no login/);
-  assert.match(publicBooking, /css\/quick-booking\.css\?v=20260805-public-compact1/);
-  assert.match(publicBooking, /class="quick-booking-primary"[\s\S]*id="quickPickupInput"[\s\S]*id="quickDropInput"[\s\S]*id="quickRideDateInput"[\s\S]*id="quickRideTimeInput"[\s\S]*id="quickPhoneInput"[\s\S]*id="quickVehicleModelInput"[\s\S]*id="quickSubmitBookingBtn"/);
-  assert.match(publicBooking, /<details class="detail-drawer options-drawer">[\s\S]*class="service-tabs"[\s\S]*id="tripPlanDetail"[\s\S]*id="serviceModeInput"[\s\S]*id="returnDateInput"[\s\S]*id="manageBookingInput"/);
+  assert.match(publicBooking, /Direct cab booking\s*·\s*No login required/);
+  assert.match(publicBooking, /css\/quick-booking\.css\?v=20260901-v3/);
+  assert.match(publicBooking, /class="booking-panel" id="quickBookingForm"[\s\S]*id="pickupInput"[\s\S]*id="dropInput"[\s\S]*id="rideDateInput"[\s\S]*id="rideTimeInput"[\s\S]*id="phoneInput"[\s\S]*id="vehicleModelInput"[\s\S]*id="submitBookingBtn"/);
+  assert.match(publicBooking, /class="service-tabs"[\s\S]*id="tripPlanDetail"[\s\S]*id="returnDateInput"[\s\S]*id="serviceModeInput"[\s\S]*id="manageBookingInput"/);
   assert.match(publicBooking, /id="pickupInput"[^>]*aria-controls="pickupLocationSuggestPanel"/);
   assert.match(publicBooking, /id="dropInput"[^>]*aria-controls="dropLocationSuggestPanel"/);
   assert.match(publicBooking, /id="pickupLocationSuggestPanel"[^>]*role="listbox"/);
